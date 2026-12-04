@@ -23,7 +23,9 @@ def create_chemicals():
     Na2SO4 = bst.Chemical('Na2SO4', phase='l', rho=1540, default=True)
     
     # Dissolved salts and nutrients: lock as liquid solutes,
-    # density from BioSTEAM's rho_solute (assumption)
+    # Solute density 1,540 kg/m³: default value (rho_solute) in thermosteam vX (BioSTEAM 2.54.0),
+    #_biorefinery_chemicals.py, which states it agrees with SuperPro sugarcane models.
+    # Available on the BioSTEAM GitHub.
     MgSO4 = bst.Chemical('MgSO4', phase='l', rho=1540, default=True)
     MnSO4 = bst.Chemical('MnSO4', phase='l', rho=1540, default=True)
     DAHC = bst.Chemical('DAHC', search_ID='3012-65-5', phase='l', rho=1540, default=True)  # di-ammonium hydrogen citrate

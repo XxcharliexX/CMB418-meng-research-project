@@ -76,6 +76,9 @@ F6 = bst.Stream('F6',units='kg/hr')
 F6.imol['NaOH'] = 2 * F5.imol['H2SO4']
 
 # Water that comes with 8 M NaOH (assumption: 8 M = 320 g NaOH/L, density ~1.27 kg/L,
+# Assummption based on Sodium Hydroxide Density-Concentration Table Calculator: 
+# https://www.handymath.com/cgi-bin/naohtble3.cgi?submit=Entry
+# Found to be between 1.2629-1.3064 
 # so ~950 g water per L of solution)
 F6.imass['Water'] = F6.imass['NaOH'] * (950 / 320)
 
@@ -107,6 +110,11 @@ F9 = bst.Stream('F9',
                 MnSO4=0.05 * V_medium / 1000,
                 units='kg/hr')
 
+# CHECK: per litre of medium, slurry (813 mL) + CSL (40 mL) = 853 mL; salts add ~no volume.
+# ~147 mL/L of medium isn't added by any stream: fNot stated in Brandao could just be water
+# (Table 2 caption / methods), e.g. water or inoculum. Until then, F10 is ~15% smaller than
+# V_medium, so CSL and salts are more concentrated than the recipe. Mass balance still closes.
+
 M2 = bst.Mixer('M2', ins=(F7, F8, F9), outs='F10')
 M2.simulate()
 F10 = M2.outs[0]
@@ -115,13 +123,23 @@ print(V_F7, V_medium, F10.F_mass)
 
 # %% Bioreactor (Brandão 2025, Section 4.7.3: S. cerevisiae, 30 °C, 141 h, aerated)
 fermentation = bst.ParallelReaction([
-    # PLACEHOLDER: 0.25 g ethanol/g sugar (Table 5) / 0.511 theoretical = 0.49
+    # Ethanol: X = 0.25 g/g (Brandão Table 5) ÷ 0.511 g/g (theoretical maximum) = 0.49. 
+    # Simplification: assumes the yield applies to all the glucose fed, not just
+    # the glucose consumed.
     bst.Reaction('Glucose -> 2 Ethanol + 2 CO2', reactant='Glucose', X=0.49),
-    # PLACEHOLDER: growth, balanced for yeast CH1.61O0.56; X=0.27 gives ~0.1 g yeast/g glucose
+    # Growth stoichiometry of the standard form (Doran's Bioprocess engineering prinpiplces pg116),
+    # simplified by omitting the nitrogen source, as BioSTEAM's yeast formula (CH₁.₆₁O₀.₅₆) contains no N. 
+    
+    # X = 0.27: fraction of glucose going to yeast growth. ASSUMPTION, chosen to give ~0.1 g yeast/g glucose:
+    # at full conversion this equation makes 3 x 22.6 = ~68 g yeast per 180 g glucose (0.38 g/g),
+    # and 0.1 / 0.38 = ~0.27. Literature for S. cerevisiae making ethanol under aeration is ~0.16 g/g
+    # (Postma et al.), so this is a lower placeholder in the same range.
     bst.Reaction('Glucose + 2.6325 O2 -> 3 Yeast + 3 CO2 + 3.585 H2O', reactant='Glucose', X=0.27),
 ])
 
-# PLACEHOLDER glucose feed (500 g/L solution, ~1.36 kg water per kg glucose); get amount from Figure 9
+# Glucose feed: 500 g/L solution (Brandão Sec. 4.7). Amount PLACEHOLDER (20 kg/hr, arbitrary):
+# Brandão doesn't report how much glucose was fed, and it can't be read reliably from Fig. 9.
+# density of 500 g/L glucose solution assumed ≈ 1.18 kg/L
 F11 = bst.Stream('F11', Glucose=20, Water=20 * 1.36, units='kg/hr')
 F12 = bst.Stream('F12', phase='g')     # air: left empty, the bioreactor sizes it to meet O2 demand
 
